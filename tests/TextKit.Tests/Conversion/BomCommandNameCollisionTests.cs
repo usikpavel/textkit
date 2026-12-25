@@ -9,9 +9,10 @@ public sealed class BomCommandNameCollisionTests
     [Test]
     public async Task Path_With_Same_File_Name_Is_Taken()
     {
-        var path = CommandNameCollision.PathTakenAsCommandName(["Tools\\ps-utf8-bom", "-Check"], "ps-utf8-bom");
+        var relative = Path.Combine("Tools", "ps-utf8-bom");
+        var path = CommandNameCollision.PathTakenAsCommandName([relative, "-Check"], "ps-utf8-bom");
 
-        await Assert.That(path).IsEqualTo("Tools\\ps-utf8-bom");
+        await Assert.That(path).IsEqualTo(relative);
     }
 
     [Test]

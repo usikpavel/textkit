@@ -9,9 +9,10 @@ public sealed class EolCommandNameCollisionTests
     [Test]
     public async Task Path_With_Same_File_Name_Is_Taken()
     {
-        var path = CommandNameCollision.PathTakenAsCommandName(["Tools\\text-eol", "-List"], "text-eol");
+        var relative = Path.Combine("Tools", "text-eol");
+        var path = CommandNameCollision.PathTakenAsCommandName([relative, "-List"], "text-eol");
 
-        await Assert.That(path).IsEqualTo("Tools\\text-eol");
+        await Assert.That(path).IsEqualTo(relative);
     }
 
     [Test]

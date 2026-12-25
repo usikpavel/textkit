@@ -23,7 +23,7 @@ public sealed record MarkdownFixResult(IReadOnlyList<string> Files);
 
 /// <summary>
 /// Проверка и починка markdown-документации: относительные ссылки на `.md`, которые не разрешаются,
-/// и `%20` в путях (URL-кодирование, попавшее в имена файлов).
+/// и `%20` в путях (URL-кодирование, попавшее в имена файлов); огороженные блоки кода не проверяются.
 /// </summary>
 public sealed partial class MarkdownTools(ILogger<MarkdownTools> logger)
 {
@@ -38,7 +38,7 @@ public sealed partial class MarkdownTools(ILogger<MarkdownTools> logger)
       if (changed is not null && !changed.Contains(Full(root, relative)))
         continue;
 
-      var text = Read(root, relative);
+      var text = OutsideFencedCode(Read(root, relative));
       foreach (var target in LinkTargets(text))
       {
         var path = target.Split('#')[0].Trim().Trim('<', '>');
@@ -69,7 +69,7 @@ public sealed partial class MarkdownTools(ILogger<MarkdownTools> logger)
     {
       var path = Path.Combine(root, relative.Replace('/', Path.DirectorySeparatorChar));
       var (text, hasBom) = Utf8TextFile.Read(path);
-      var updated = Decode(text);
+      var updated = DecodeOutsideFencedCode(text);
       if (updated == text)
         continue;
       Utf8TextFile.Write(path, updated, hasBom);
@@ -114,6 +114,136 @@ public sealed partial class MarkdownTools(ILogger<MarkdownTools> logger)
   {
     var directory = Path.GetDirectoryName(relative) ?? "";
     return Path.GetFullPath(Path.Combine(root, directory, target.Replace('/', Path.DirectorySeparatorChar)));
+  }
+
+  /// <summary>Текст без огороженных блоков кода: содержимое блока заменено пробелами, переводы строк сохранены.</summary>
+  static string OutsideFencedCode(string text)
+  {
+    var ranges = FencedCodeRanges(text);
+    if (ranges.Count == 0)
+      return text;
+
+    var chars = text.ToCharArray();
+    foreach (var (start, end) in ranges)
+    {
+      for (var i = start; i < end; i++)
+      {
+        if (chars[i] != '\n' && chars[i] != '\r')
+          chars[i] = ' ';
+      }
+    }
+
+    return new string(chars);
+  }
+
+  /// <summary>Раскодировать `%20` вне огороженных блоков кода: примеры в коде не правим.</summary>
+  static string DecodeOutsideFencedCode(string text)
+  {
+    var ranges = FencedCodeRanges(text);
+    if (ranges.Count == 0)
+      return Decode(text);
+
+    var result = new StringBuilder();
+    var last = 0;
+    foreach (var (start, end) in ranges)
+    {
+      result.Append(Decode(text[last..start]));
+      result.Append(text[start..end]);
+      last = end;
+    }
+
+    result.Append(Decode(text[last..]));
+    return result.ToString();
+  }
+
+  /// <summary>
+  /// Диапазоны огороженных блоков кода (``` и ~~~, от трёх символов, с языком и без):
+  /// от строки открытия до закрывающей строки или конца текста.
+  /// </summary>
+  static List<(int Start, int End)> FencedCodeRanges(string text)
+  {
+    var ranges = new List<(int Start, int End)>();
+    var position = 0;
+    while (position < text.Length)
+    {
+      var next = LineEnd(text, position);
+      var line = text[position..next].TrimEnd('\r', '\n');
+      if (!TryOpenFence(line, out var fence))
+      {
+        position = next;
+        continue;
+      }
+
+      var blockStart = position;
+      position = next;
+      while (position < text.Length)
+      {
+        next = LineEnd(text, position);
+        line = text[position..next].TrimEnd('\r', '\n');
+        position = next;
+        if (IsCloseFence(line, fence))
+          break;
+      }
+
+      ranges.Add((blockStart, position));
+    }
+
+    return ranges;
+  }
+
+  static int LineEnd(string text, int start)
+  {
+    var lineEnd = text.IndexOf('\n', start);
+    return lineEnd < 0 ? text.Length : lineEnd + 1;
+  }
+
+  /// <summary>Открывающая строка fence: до трёх пробелов, три и более ` или ~; у ``` в info нет `.</summary>
+  static bool TryOpenFence(string line, out (char Char, int Length) fence)
+  {
+    fence = default;
+    var indent = LeadingSpaces(line);
+    if (indent > 3 || indent >= line.Length)
+      return false;
+    var ch = line[indent];
+    if (ch != '`' && ch != '~')
+      return false;
+    var length = 0;
+    while (indent + length < line.Length && line[indent + length] == ch)
+      length++;
+    if (length < 3)
+      return false;
+    if (ch == '`' && line[(indent + length)..].Contains('`'))
+      return false;
+    fence = (ch, length);
+    return true;
+  }
+
+  /// <summary>Закрывающая строка: тот же символ, не короче открытия, дальше только пробелы и табы.</summary>
+  static bool IsCloseFence(string line, (char Char, int Length) fence)
+  {
+    var indent = LeadingSpaces(line);
+    if (indent > 3)
+      return false;
+    var length = 0;
+    while (indent + length < line.Length && line[indent + length] == fence.Char)
+      length++;
+    if (length < fence.Length)
+      return false;
+    for (var i = indent + length; i < line.Length; i++)
+    {
+      if (line[i] != ' ' && line[i] != '\t')
+        return false;
+    }
+
+    return true;
+  }
+
+  static int LeadingSpaces(string line)
+  {
+    var indent = 0;
+    while (indent < line.Length && line[indent] == ' ')
+      indent++;
+    return indent;
   }
 
   /// <summary>Цели markdown-ссылок `](…)`; скобки внутри пути учитываются.</summary>

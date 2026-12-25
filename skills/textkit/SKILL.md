@@ -52,6 +52,8 @@ same work; use the CLI in a terminal and the MCP tools from an agent.
   not touched.
 - The root defaults to the git root of the current directory, otherwise the current directory. Excluded
   directories are relative to the root and can be repeated.
+- Fenced code blocks (``` or ~~~, with or without a language) are skipped; links and `%20` in inline code
+  are still checked.
 
 ## fetch
 

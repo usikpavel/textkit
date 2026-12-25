@@ -136,7 +136,8 @@ public sealed class TextKitTools(
     }
 
     [McpServerTool(Name = "md_links")]
-    [Description("Check or fix relative markdown links: broken links to .md files and %20 in paths. " +
+    [Description("Check or fix relative markdown links: broken links to .md files and %20 in paths; " +
+                 "fenced code blocks (``` and ~~~) are ignored. " +
                  "By default checks and returns findings; fix=true decodes %20 in paths. " +
                  "root defaults to the git root of the current directory.")]
     public string MdLinks(

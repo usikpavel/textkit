@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- `md links check|fix`: links and `%20` inside fenced code blocks (``` and ~~~, with or without a language)
+  are ignored; a fence closes only with the same character and at least the same length, and an unclosed
+  fence hides the rest of the file.
+
 ## 0.1.0 - 2026-12-25
 
 - First public release: one .NET tool for text and documentation utilities: `eol`, `bom`, `decode`,

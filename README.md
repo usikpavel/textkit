@@ -75,7 +75,8 @@ textkit suspect .out/stdout.txt --out-dir .out
 - **You need a full text editor or converter.** TextKit does not transcode to arbitrary encodings (it
   decodes to UTF-8 and adds a BOM), does not reformat text and does not touch binary files.
 - **You need a full markdown link checker.** `md links` checks relative links to `.md` files and `%20` in
-  paths; it does not check anchors, images, external URLs or rewrite links to new targets.
+  paths; links and `%20` inside fenced code blocks (``` or ~~~) are ignored. It does not check anchors,
+  images, external URLs or rewrite links to new targets.
 - **You need a web scraper.** `fetch` downloads a page as text; it does not run JavaScript, keep cookies or
   bypass authentication.
 - **Your platform is macOS.** CI covers Windows and Linux; macOS is not tested.

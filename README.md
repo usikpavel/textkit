@@ -7,7 +7,6 @@
 [![nuget](https://img.shields.io/nuget/v/TextKit)](https://www.nuget.org/packages/TextKit)
 ![OS](https://img.shields.io/badge/OS-Windows%20%7C%20Linux-blue)
 [![license](https://img.shields.io/badge/license-MIT-green)](https://github.com/usikpavel/textkit/blob/v0.1.0/LICENSE)
-[![solo-dotnet-harness](https://img.shields.io/badge/solo--dotnet--harness-0.3.1-blueviolet)](https://github.com/usikpavel/solo-dotnet-harness)
 
 **English** | [Русский](https://github.com/usikpavel/textkit/blob/v0.1.0/README.ru.md)
 

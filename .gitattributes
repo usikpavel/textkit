@@ -1,0 +1,4 @@
+* text=auto
+
+# Page fixture bytes: git must not touch line endings or encoding.
+*.raw binary

@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/TextKit/TextKit.csproj" />
+  <Project Path="tests/TextKit.Tests/TextKit.Tests.csproj" />
+</Solution>

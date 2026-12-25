@@ -1,0 +1,130 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-test-pack-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Build
+        run: dotnet build TextKit.slnx --configuration Release
+
+      - name: Test
+        run: dotnet run --project tests/TextKit.Tests/TextKit.Tests.csproj --configuration Release --no-build -- --no-ansi --progress off
+
+      - name: Pack
+        run: dotnet pack src/TextKit/TextKit.csproj --configuration Release --output nupkg
+
+      - name: Verify package layout
+        shell: pwsh
+        run: |
+          $tool = Get-ChildItem nupkg -Filter 'TextKit.*.nupkg' | Select-Object -First 1
+          if (-not $tool) { throw 'No TextKit nupkg found' }
+          if (Get-ChildItem nupkg -Filter '*.snupkg') { throw 'A symbols package is not published' }
+          $entries = tar -tf $tool.FullName
+          foreach ($required in 'tools/net10.0/any/textkit.dll','.mcp/server.json','skills/textkit/SKILL.md','README.md','README.ru.md','LICENSE','CHANGELOG.md','THIRD-PARTY-NOTICES.md') {
+            if (-not ($entries -contains $required)) { throw "$required is missing from the package" }
+          }
+
+      - name: Verify skill
+        shell: pwsh
+        run: |
+          $tool = Get-ChildItem nupkg -Filter 'TextKit.*.nupkg' | Select-Object -First 1
+          $dir = Join-Path $env:RUNNER_TEMP 'textkit-package'
+          Remove-Item $dir -Recurse -Force -ErrorAction SilentlyContinue
+          New-Item -ItemType Directory $dir | Out-Null
+          tar -xf $tool.FullName -C $dir
+          $skill = Get-Content (Join-Path $dir 'skills/textkit/SKILL.md') -Raw -Encoding UTF8
+          if ($skill -notmatch '(?s)^---\s*\r?\nname:\s*textkit\s*\r?\n') { throw 'skill: frontmatter name is missing' }
+          if ($skill -notmatch '(?s)\r?\ndescription:\s*>-') { throw 'skill: description must be a >- block' }
+          foreach ($bad in 'Tools\','AGENTS.md','.solodotnetharness','Issues/') {
+            if ($skill.Contains($bad)) { throw "skill: harness path $bad" }
+          }
+
+      - name: Install and run
+        shell: pwsh
+        run: |
+          $version = (Select-String -Path src/TextKit/TextKit.csproj -Pattern '<Version>([^<]+)</Version>').Matches[0].Groups[1].Value
+          dotnet tool install --tool-path .tools TextKit --version $version --add-source nupkg
+          & .\.tools\textkit.exe --version
+
+      - name: Upload package artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: nupkg-windows
+          path: nupkg/*.nupkg
+          retention-days: 14
+
+  build-test-pack-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Build
+        run: dotnet build TextKit.slnx --configuration Release
+
+      - name: Test
+        run: dotnet run --project tests/TextKit.Tests/TextKit.Tests.csproj --configuration Release --no-build -- --no-ansi --progress off
+
+      - name: Pack
+        run: dotnet pack src/TextKit/TextKit.csproj --configuration Release --output nupkg
+
+      - name: Verify package layout
+        shell: bash
+        run: |
+          tool=$(ls nupkg/TextKit.*.nupkg | head -n 1)
+          test -n "$tool"
+          if ls nupkg/*.snupkg >/dev/null 2>&1; then echo 'A symbols package is not published'; exit 1; fi
+          entries=$(unzip -Z1 "$tool")
+          for required in tools/net10.0/any/textkit.dll .mcp/server.json skills/textkit/SKILL.md README.md README.ru.md LICENSE CHANGELOG.md THIRD-PARTY-NOTICES.md; do
+            echo "$entries" | grep -qx "$required"
+          done
+
+      - name: Verify skill
+        shell: bash
+        run: |
+          tool=$(ls nupkg/TextKit.*.nupkg | head -n 1)
+          dir=$(mktemp -d)
+          unzip -q "$tool" -d "$dir"
+          skill="$dir/skills/textkit/SKILL.md"
+          head -n 1 "$skill" | grep -qx -- '---'
+          grep -q '^name: textkit$' "$skill"
+          grep -q '^description: >-$' "$skill"
+          if grep -qE 'Tools\\|AGENTS\.md|\.solodotnetharness|Issues/' "$skill"; then
+            echo 'skill: harness path found'; exit 1
+          fi
+
+      - name: Install and run
+        shell: bash
+        run: |
+          version=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' src/TextKit/TextKit.csproj | head -n 1)
+          dotnet tool install --tool-path .tools TextKit --version "$version" --add-source nupkg
+          ./.tools/textkit --version
+
+      - name: Upload package artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: nupkg-linux
+          path: nupkg/*.nupkg
+          retention-days: 14

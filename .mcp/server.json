@@ -1,0 +1,28 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.usikpavel/textkit",
+  "title": "TextKit",
+  "description": "Text utilities: line endings, BOM, encoding detection, mojibake check, markdown links, fetch.",
+  "version": "0.1.0",
+  "websiteUrl": "https://github.com/usikpavel/textkit",
+  "repository": {
+    "url": "https://github.com/usikpavel/textkit",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "nuget",
+      "identifier": "TextKit",
+      "version": "0.1.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "mcp"
+        }
+      ]
+    }
+  ]
+}

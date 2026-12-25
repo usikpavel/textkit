@@ -6,18 +6,18 @@
 
 [![nuget](https://img.shields.io/nuget/v/TextKit)](https://www.nuget.org/packages/TextKit)
 ![OS](https://img.shields.io/badge/OS-Windows%20%7C%20Linux-blue)
-[![license](https://img.shields.io/badge/license-MIT-green)](https://github.com/usikpavel/textkit/blob/v0.1.0/LICENSE)
+[![license](https://img.shields.io/badge/license-MIT-green)](https://github.com/usikpavel/textkit/blob/v0.1.1/LICENSE)
 
-[English](https://github.com/usikpavel/textkit/blob/v0.1.0/README.md) | **Русский**
+[English](https://github.com/usikpavel/textkit/blob/v0.1.1/README.md) | **Русский**
 
 `textkit` — один .NET-инструмент для текстовых проблем, которые ломают сборку или чтение агентом:
 смешанные переводы строк, отсутствующий UTF-8 BOM в скрипте PowerShell, файл в CP1251 или Shift_JIS,
 порча текста в захваченном выводе консоли, битые ссылки markdown и страница, сохранённая не в той
 кодировке. Работает как CLI и как MCP-сервер.
 
-[![команды textkit](https://raw.githubusercontent.com/usikpavel/textkit/v0.1.0/assets/textkit.png)](https://raw.githubusercontent.com/usikpavel/textkit/v0.1.0/assets/textkit.png)
+[![команды textkit](https://raw.githubusercontent.com/usikpavel/textkit/v0.1.1/assets/textkit.png)](https://raw.githubusercontent.com/usikpavel/textkit/v0.1.1/assets/textkit.png)
 
-> **Статус: 0.1.0.** Имена команд и MCP-инструментов могут измениться до 1.0.
+> **Статус: 0.1.1.** Имена команд и MCP-инструментов могут измениться до 1.0.
 
 > **Используется в [Solo .NET Harness](https://github.com/usikpavel/solo-dotnet-harness): харнесс вызывает `textkit` через тонкие обёртки для своих текстовых инструментов.**
 
@@ -94,7 +94,7 @@ textkit suspect .out/stdout.txt --out-dir .out
 ### dnx (разово)
 
 ```bash
-dnx TextKit@0.1.0 --yes -- --version
+dnx TextKit@0.1.1 --yes -- --version
 ```
 
 Установка не нужна. Версия фиксируется в команде; `--` отделяет опции `dnx` от аргументов инструмента.
@@ -123,7 +123,7 @@ dotnet tool run textkit --version
 MCP-сервер в том же пакете:
 
 ```bash
-dnx TextKit@0.1.0 --yes -- mcp
+dnx TextKit@0.1.1 --yes -- mcp
 ```
 
 Запись для MCP-клиента со stdio:
@@ -131,7 +131,7 @@ dnx TextKit@0.1.0 --yes -- mcp
 ```json
 {
   "mcpServers": {
-    "textkit": { "command": "dnx", "args": ["TextKit@0.1.0", "--yes", "--", "mcp"] }
+    "textkit": { "command": "dnx", "args": ["TextKit@0.1.1", "--yes", "--", "mcp"] }
   }
 }
 ```
@@ -209,5 +209,5 @@ dotnet tool uninstall -g TextKit
 
 ## Лицензия
 
-MIT. См. [LICENSE](https://github.com/usikpavel/textkit/blob/v0.1.0/LICENSE) и
-[THIRD-PARTY-NOTICES.md](https://github.com/usikpavel/textkit/blob/v0.1.0/THIRD-PARTY-NOTICES.md).
+MIT. См. [LICENSE](https://github.com/usikpavel/textkit/blob/v0.1.1/LICENSE) и
+[THIRD-PARTY-NOTICES.md](https://github.com/usikpavel/textkit/blob/v0.1.1/THIRD-PARTY-NOTICES.md).

@@ -12,7 +12,7 @@
     <PackAsTool>true</PackAsTool>
     <ToolCommandName>textkit</ToolCommandName>
     <PackageId>TextKit</PackageId>
-    <Version>0.1.0</Version>
+    <Version>0.1.1</Version>
     <Authors>usikpavel</Authors>
     <Description>Text utilities for agents and people: line endings, BOM, encoding detection, mojibake check, markdown links and source fetch.</Description>
     <PackageTags>text;encoding;line-endings;bom;markdown;links;dotnet-tool;mcp;mcp-server;model-context-protocol;ai-agents;developer-tools</PackageTags>

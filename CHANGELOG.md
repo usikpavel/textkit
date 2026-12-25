@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.1 - 2026-12-25
 
 - `md links check|fix`: links and `%20` inside fenced code blocks (``` and ~~~, with or without a language)
   are ignored; a fence closes only with the same character and at least the same length, and an unclosed

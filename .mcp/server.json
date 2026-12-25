@@ -3,7 +3,7 @@
   "name": "io.github.usikpavel/textkit",
   "title": "TextKit",
   "description": "Text utilities: line endings, BOM, encoding detection, mojibake check, markdown links, fetch.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "websiteUrl": "https://github.com/usikpavel/textkit",
   "repository": {
     "url": "https://github.com/usikpavel/textkit",
@@ -13,7 +13,7 @@
     {
       "registryType": "nuget",
       "identifier": "TextKit",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "transport": {
         "type": "stdio"
       },
